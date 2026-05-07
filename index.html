@@ -188,48 +188,50 @@
   </div>
 
 
+
   <!-- ============================================================
-       ONBOARDING MODAL — Welcome & Guide
+       ONBOARDING MODAL — Interactive Tutorial
        ============================================================ -->
   <div class="onboarding-overlay" id="onboarding-overlay" role="dialog" aria-modal="true">
     <div class="onboarding-card">
-      <div class="onboarding-icon">♟</div>
-      <h2 class="onboarding-title">Welcome to Chess Hub</h2>
+      <div class="onboarding-icon">🎓</div>
+      <h2 class="onboarding-title">Quick Start Guide</h2>
       <p class="onboarding-text">
-        Your ultimate tool for studying and training Chessable repertoires offline. 
-        Import your PGNs and master your openings with ease.
+        Master your chess repertoire in 3 simple steps. 
       </p>
 
-      <div class="onboarding-features">
-        <div class="onboarding-feature">
-          <span class="onboarding-feature-icon">🚀</span>
-          <div>
-            <span class="onboarding-feature-text">High-Fidelity Viewer</span>
-            <span class="onboarding-feature-sub">Explore nested variations and engine-quality commentary.</span>
+      <div class="tutorial-content">
+        <!-- Step 1: Import -->
+        <div class="tutorial-step">
+          <span class="tutorial-badge">Step 1</span>
+          <h3 class="onboarding-feature-text">Import your PGNs</h3>
+          <p class="onboarding-feature-sub">Click the <span class="tutorial-highlight">+ button</span> at the bottom right to upload your PGN files. You can even paste a cover image to keep your library organized.</p>
+        </div>
+
+        <!-- Step 2: Add to SRS -->
+        <div class="tutorial-step">
+          <span class="tutorial-badge">Step 2</span>
+          <h3 class="onboarding-feature-text">Build your Training Schedule</h3>
+          <p class="onboarding-feature-sub">Inside the course viewer, click the <span class="tutorial-highlight">+ icon</span> next to any line to add it to your daily SRS training.</p>
+          <div class="tutorial-img-wrap">
+            <img src="assets/img/tutorial-srs.png" alt="How to add lines to training" class="tutorial-img">
           </div>
         </div>
-        <div class="onboarding-feature">
-          <span class="onboarding-feature-icon">🎯</span>
-          <div>
-            <span class="onboarding-feature-text">SRS Training</span>
-            <span class="onboarding-feature-sub">Smart spaced-repetition trainer with move detection and sounds.</span>
-          </div>
-        </div>
-        <div class="onboarding-feature">
-          <span class="onboarding-feature-icon">📂</span>
-          <div>
-            <span class="onboarding-feature-text">Local Persistence</span>
-            <span class="onboarding-feature-sub">Your courses are saved locally in your browser for offline use.</span>
-          </div>
+
+        <!-- Step 3: Train Today -->
+        <div class="tutorial-step">
+          <span class="tutorial-badge">Step 3</span>
+          <h3 class="onboarding-feature-text">Master the Moves</h3>
+          <p class="onboarding-feature-sub">Go to <span class="tutorial-highlight">Train Today</span> in the sidebar to review your lines. The system will automatically schedule your next review based on your performance.</p>
         </div>
       </div>
 
       <div class="onboarding-footer">
         <label class="onboarding-dont-show">
           <input type="checkbox" id="onboarding-dismiss-chk">
-          Don't show this again
+          Got it, don't show again
         </label>
-        <button class="btn-start" id="onboarding-close-btn">Get Started</button>
+        <button class="btn-start" id="onboarding-close-btn">Start Training</button>
       </div>
     </div>
   </div>

@@ -830,11 +830,13 @@ html, body {
   border: 1px solid var(--border);
   border-radius: 20px;
   width: 100%;
-  max-width: 520px;
+  max-width: 600px; /* Aumentado para o tutorial */
   padding: 40px;
   box-shadow: 0 32px 100px rgba(0, 0, 0, 0.8), 0 0 40px rgba(201, 168, 76, 0.1);
   position: relative;
   animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  max-height: 90vh;
+  overflow-y: auto;
 }
 
 .onboarding-icon {
@@ -949,3 +951,47 @@ html, body {
   .onboarding-footer { flex-direction: column; gap: 20px; align-items: flex-start; }
   .btn-start { width: 100%; }
 }
+
+/* Tutorial Specifics */
+.tutorial-step {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tutorial-step:last-child {
+  border-bottom: none;
+}
+
+.tutorial-badge {
+  display: inline-block;
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.tutorial-img-wrap {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin: 16px 0;
+  background: #000;
+}
+
+.tutorial-img {
+  width: 100%;
+  display: block;
+  opacity: 0.9;
+}
+
+.tutorial-highlight {
+  color: var(--accent);
+  font-weight: 600;
+}
+
