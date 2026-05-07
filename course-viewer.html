@@ -536,12 +536,12 @@ body.trainer-active.trainer-complete .trainer-board-hint { display: none !import
   <div class="sidebar-wrapper">
     <div class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <a href="index.html" class="hub-back-btn" title="Voltar à biblioteca">← Biblioteca</a>
+        <a href="index.html" class="hub-back-btn" title="Back to library">← Library</a>
         <div class="course-title" id="course-title-header">Chess Course</div>
       </div>
       <!-- SRS: Botão Treinar Hoje -->
       <a href="srs-trainer.html" class="btn-train-today" id="btn-train-today" style="display:none;">
-        🎯 Treinar Hoje <span class="srs-count-badge" id="srs-global-count"></span>
+        🎯 Train Today <span class="srs-count-badge" id="srs-global-count"></span>
       </a>
       <div class="sidebar-scroll" id="sidebar-scroll">
         <!-- Rendered dynamically by buildSidebar() from COURSE data -->
@@ -552,11 +552,11 @@ body.trainer-active.trainer-complete .trainer-board-hint { display: none !import
   <!-- SRS Modal -->
   <div id="srs-modal-overlay">
     <div id="srs-modal">
-      <h3 id="srs-modal-title">Adicionar ao Treino</h3>
+      <h3 id="srs-modal-title">Add to Training</h3>
       <p class="srs-modal-sub" id="srs-modal-sub"></p>
-      <button class="srs-modal-btn primary" id="srs-btn-primary">✅ Linha principal + variações</button>
-      <button class="srs-modal-btn secondary" id="srs-btn-secondary">📌 Só a linha principal</button>
-      <button class="srs-modal-btn cancel" id="srs-btn-cancel">Cancelar</button>
+      <button class="srs-modal-btn primary" id="srs-btn-primary">✅ Main line + variations</button>
+      <button class="srs-modal-btn secondary" id="srs-btn-secondary">📌 Main line only</button>
+      <button class="srs-modal-btn cancel" id="srs-btn-cancel">Cancel</button>
     </div>
   </div>
 
@@ -643,7 +643,7 @@ body.trainer-active.trainer-complete .trainer-board-hint { display: none !import
 <script src="assets/js/srs-engine.js"></script>
 <script>
 // ===== DYNAMIC COURSE LOADER (Async) =====
-// Carrega o curso do IndexedDB usando o ID passado via URL (?id=...)
+// Loads the course from IndexedDB using the ID passed via URL (?id=...)
 
 let COURSE = null;
 const _lidToOid = {};
@@ -653,14 +653,14 @@ async function loadCourseData() {
   const courseId = params.get('id');
 
   if (!courseId) {
-    document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:16px;font-family:sans-serif;background:#0f161f;color:#eaeaea"><span style="font-size:48px">?</span><h2 style="font-weight:400">Nenhum curso selecionado</h2><a href="index.html" style="color:#c9a84c;text-decoration:none;font-size:14px">← Voltar à biblioteca</a></div>';
+    document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:16px;font-family:sans-serif;background:#0f161f;color:#eaeaea"><span style="font-size:48px">?</span><h2 style="font-weight:400">No course selected</h2><a href="index.html" style="color:#c9a84c;text-decoration:none;font-size:14px">← Back to library</a></div>';
     return;
   }
 
   const entry = await window.ChessDB.getCourse(courseId);
 
   if (!entry || !entry.courseData) {
-    document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:16px;font-family:sans-serif;background:#0f161f;color:#eaeaea"><span style="font-size:48px">?</span><h2 style="font-weight:400">Curso não encontrado</h2><p style="color:#8a9ab5;font-size:13px">O curso pode ter sido removido da biblioteca.</p><a href="index.html" style="color:#c9a84c;text-decoration:none;font-size:14px">← Voltar à biblioteca</a></div>';
+    document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:16px;font-family:sans-serif;background:#0f161f;color:#eaeaea"><span style="font-size:48px">?</span><h2 style="font-weight:400">Course not found</h2><p style="color:#8a9ab5;font-size:13px">The course may have been removed from the library.</p><a href="index.html" style="color:#c9a84c;text-decoration:none;font-size:14px">← Back to library</a></div>';
     return;
   }
 
@@ -738,19 +738,19 @@ function buildSidebar() {
         const isAdded = SRS.isLineAdded(gameId);
         const addBtn = document.createElement('button');
         addBtn.className = 'btn-srs-add' + (isAdded ? ' added' : '');
-        addBtn.title = isAdded ? 'Linha no treino' : 'Adicionar ao Treino SRS';
+        addBtn.title = isAdded ? 'Line in training' : 'Add to SRS Training';
         addBtn.textContent = isAdded ? '✓' : '＋';
         addBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           const currentlyAdded = addBtn.classList.contains('added');
           if (currentlyAdded) {
-            if (confirm('Remover esta linha do treino?')) {
+            if (confirm('Remove this line from training?')) {
               const removed = SRS.removeLine(gameId);
               if (removed > 0) {
                 addBtn.classList.remove('added');
                 addBtn.textContent = '＋';
-                addBtn.title = 'Adicionar ao Treino SRS';
-                _showToast(`🗑️ ${removed} lances removidos do treino.`);
+                addBtn.title = 'Add to SRS Training';
+                _showToast(`🗑️ ${removed} moves removed from training.`);
                 // Remove badge if present
                 const badge = item.querySelector('.srs-item-badge');
                 if (badge) badge.remove();
@@ -788,7 +788,7 @@ function _openSrsModal(vari, gameId, btnEl) {
     const added = SRS.addLine({ courseId, gameId: String(gameId), chapter: '', lineName: game.title || '', gameData: game.data || [], playerColor, includeVariations: false });
     btnEl.textContent = '✓'; btnEl.classList.add('added');
     _updateSrsBadge();
-    _showToast(added > 0 ? `✅ ${added} lances adicionados!` : '⚠️ Já no treino');
+    _showToast(added > 0 ? `✅ ${added} moves added!` : '⚠️ Already in training');
     return;
   }
 
@@ -810,10 +810,10 @@ function _openSrsModal(vari, gameId, btnEl) {
   let cfg = SRS.getCourseConfig(courseId);
   if (!cfg || !cfg.playerColor) {
     const overlay = document.getElementById('srs-modal-overlay');
-    document.getElementById('srs-modal-title').textContent = 'Qual é sua cor neste repertório?';
+    document.getElementById('srs-modal-title').textContent = 'What is your color in this repertoire?';
     document.getElementById('srs-modal-sub').textContent = COURSE ? `"${COURSE.name}"` : '';
-    document.getElementById('srs-btn-primary').textContent = '⬜ Jogo com as Brancas';
-    document.getElementById('srs-btn-secondary').textContent = '⬛ Jogo com as Pretas';
+    document.getElementById('srs-btn-primary').textContent = '⬜ I play White';
+    document.getElementById('srs-btn-secondary').textContent = '⬛ I play Black';
     document.getElementById('srs-btn-primary').onclick = () => {
       SRS.setCourseConfig(courseId, { playerColor: 'w' });
       overlay.classList.remove('open');
@@ -837,23 +837,23 @@ function _showAddModal(vari, gameId, btnEl, playerColor) {
   const courseId = COURSE ? COURSE.name : '';
   const lineTitle = (game.title || '').split('|')[1]?.trim() || game.title || gameId;
   const moveCount = (game.data || []).filter(m => m.col === playerColor).length;
-  document.getElementById('srs-modal-title').textContent = 'Adicionar ao Treino';
-  document.getElementById('srs-modal-sub').textContent = `"${lineTitle}"  ·  ${moveCount} lances`;
-  document.getElementById('srs-btn-primary').textContent = '✅ Linha principal + variações';
-  document.getElementById('srs-btn-secondary').textContent = '📌 Só a linha principal';
+  document.getElementById('srs-modal-title').textContent = 'Add to Training';
+  document.getElementById('srs-modal-sub').textContent = `"${lineTitle}"  ·  ${moveCount} moves`;
+  document.getElementById('srs-btn-primary').textContent = '✅ Main line + variations';
+  document.getElementById('srs-btn-secondary').textContent = '📌 Main line only';
   document.getElementById('srs-btn-primary').onclick = () => {
     const added = SRS.addLine({ courseId, gameId: String(gameId), chapter: '', lineName: game.title || '', gameData: game.data || [], playerColor, includeVariations: true });
     overlay.classList.remove('open');
     btnEl.textContent = '✓'; btnEl.classList.add('added');
     _updateSrsBadge();
-    _showToast(added > 0 ? `✅ ${added} lances adicionados!` : '⚠️ Já no treino');
+    _showToast(added > 0 ? `✅ ${added} moves added!` : '⚠️ Already in training');
   };
   document.getElementById('srs-btn-secondary').onclick = () => {
     const added = SRS.addLine({ courseId, gameId: String(gameId), chapter: '', lineName: game.title || '', gameData: game.data || [], playerColor, includeVariations: false });
     overlay.classList.remove('open');
     btnEl.textContent = '✓'; btnEl.classList.add('added');
     _updateSrsBadge();
-    _showToast(added > 0 ? `✅ ${added} lances adicionados!` : '⚠️ Já no treino');
+    _showToast(added > 0 ? `✅ ${added} moves added!` : '⚠️ Already in training');
   };
   document.getElementById('srs-btn-cancel').onclick = () => overlay.classList.remove('open');
   overlay.classList.add('open');

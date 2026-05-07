@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Treino SRS — Chess Trainer</title>
+<title>SRS Training — Chess Trainer</title>
 <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
 <style>
 :root {
@@ -142,38 +142,38 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); min-hei
 
   <!-- Header -->
   <div class="trainer-header">
-    <a href="javascript:history.back()">← Voltar</a>
-    <span class="trainer-title">🎯 Treino Diário</span>
-    <span class="trainer-counter" id="counter-label">0 restantes</span>
+    <a href="javascript:history.back()">← Back</a>
+    <span class="trainer-title">🎯 Daily Training</span>
+    <span class="trainer-counter" id="counter-label">0 remaining</span>
   </div>
 
   <!-- Empty state -->
   <div id="empty-state">
     <div class="empty-icon">🎉</div>
-    <h2>Nada para revisar hoje!</h2>
-    <p>Você está em dia com todas as revisões.<br>Adicione mais linhas no visualizador para treinar.</p>
-    <a href="course-viewer.html" class="btn-go-study">Ir para o Estudo</a>
+    <h2>Nothing to review today!</h2>
+    <p>You are up to date with all your reviews.<br>Add more lines in the viewer to train.</p>
+    <a href="course-viewer.html" class="btn-go-study">Go to Study</a>
   </div>
 
   <!-- Session summary (shown at end) -->
   <div id="session-summary">
-    <h2>Sessão Completa! 🏆</h2>
+    <h2>Session Complete! 🏆</h2>
     <p id="summary-next-text"></p>
     <div class="summary-stats">
       <div class="summary-stat stat-correct">
         <div class="val" id="stat-correct">0</div>
-        <div class="lbl">Acertos</div>
+        <div class="lbl">Correct</div>
       </div>
       <div class="summary-stat stat-wrong">
         <div class="val" id="stat-wrong">0</div>
-        <div class="lbl">Erros</div>
+        <div class="lbl">Wrong</div>
       </div>
       <div class="summary-stat stat-total">
         <div class="val" id="stat-total">0</div>
         <div class="lbl">Total</div>
       </div>
     </div>
-    <a href="course-viewer.html" class="btn-go-study">Continuar Estudando</a>
+    <a href="course-viewer.html" class="btn-go-study">Keep Studying</a>
   </div>
 
   <!-- Training area (hidden until cards loaded) -->
@@ -200,10 +200,10 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); min-hei
 
     <!-- Answer reveal (shown on wrong answer) -->
     <div class="answer-reveal" id="answer-reveal">
-      <div class="answer-label">Lance correto:</div>
+      <div class="answer-label">Correct move:</div>
       <div class="answer-move" id="answer-move"></div>
       <div class="answer-next">
-        <button class="btn-next-card" id="btn-next-wrong">Próximo ▶</button>
+        <button class="btn-next-card" id="btn-next-wrong">Next ▶</button>
       </div>
     </div>
 
@@ -211,7 +211,7 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); min-hei
     <div class="session-bar">
       <span class="session-chip chip-correct">✅ <span id="s-correct">0</span></span>
       <span class="session-chip chip-wrong">❌ <span id="s-wrong">0</span></span>
-      <span class="session-chip chip-remain">⏳ <span id="s-remain">0</span> restantes</span>
+      <span class="session-chip chip-remain">⏳ <span id="s-remain">0</span> remaining</span>
     </div>
   </div>
 
@@ -298,11 +298,11 @@ function loadCard(idx) {
   suggestedGrade = null;
 
   // Update info
-  document.getElementById('counter-label').textContent = (cards.length - idx) + ' restantes';
+  document.getElementById('counter-label').textContent = (cards.length - idx) + ' remaining';
   document.getElementById('info-chapter').textContent = currentCard.chapter || currentCard.course_id || '';
   document.getElementById('info-line').textContent = currentCard.line_name || '';
   document.getElementById('info-progress').textContent =
-    `Lance ${idx + 1} de ${cards.length}  ·  Status: ${currentCard.status}`;
+    `Move ${idx + 1} of ${cards.length}  ·  Status: ${currentCard.status}`;
   document.getElementById('s-remain').textContent = cards.length - idx;
   document.getElementById('s-correct').textContent = sessionStats.correct;
   document.getElementById('s-wrong').textContent = sessionStats.wrong;
@@ -387,7 +387,7 @@ function onCorrectMove(elapsedMs) {
 
 function onRetryMove() {
   const warning = document.getElementById('attempts-warning');
-  warning.textContent = `❌ Incorreto. Você tem mais ${MAX_ATTEMPTS - attempts} chance(s).`;
+  warning.textContent = `❌ Wrong. You have ${MAX_ATTEMPTS - attempts} more attempt(s).`;
   warning.style.display = 'block';
   
   const boardEl = document.getElementById('trainer-board');
@@ -519,8 +519,8 @@ function showSummary() {
   const nextDue = SRS.getDueTodayCount();
   document.getElementById('summary-next-text').textContent =
     nextDue > 0
-      ? `Ainda há ${nextDue} revisões pendentes para hoje.`
-      : 'Todas as revisões de hoje concluídas! Ótimo trabalho 🎉';
+      ? `There are still ${nextDue} pending reviews for today.`
+      : 'All reviews for today completed! Great work 🎉';
 }
 
 function showError(msg) {

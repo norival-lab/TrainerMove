@@ -52,8 +52,8 @@
     // Atualizar contador no header
     if (statsEl) {
       statsEl.innerHTML = courses.length > 0
-        ? `<strong>${courses.length}</strong> curso${courses.length !== 1 ? 's' : ''}`
-        : 'Nenhum curso';
+        ? `<strong>${courses.length}</strong> course${courses.length !== 1 ? 's' : ''}`
+        : 'No courses';
     }
 
     const sectionHeader = document.getElementById('hub-section-header');
@@ -84,7 +84,7 @@
     card.setAttribute('data-id', course.id);
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', `Abrir curso: ${course.name}`);
+    card.setAttribute('aria-label', `Open course: ${course.name}`);
 
     // Contar variações
     const varCount = course.courseData?.chapters?.[0]?.variations?.length || 0;
@@ -99,18 +99,18 @@
 
     // Badge de táticas
     const tacticBadge = tacticCount > 0
-      ? `<div class="course-card-tactic-badge">♞ ${tacticCount} táticas</div>`
+      ? `<div class="course-card-tactic-badge">♞ ${tacticCount} tactics</div>`
       : '';
 
     // Data de adição
     const dateAdded = course.addedAt
-      ? new Date(course.addedAt).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })
+      ? new Date(course.addedAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
       : '';
 
     card.innerHTML = `
       ${coverHtml}
       ${tacticBadge}
-      <button class="course-card-delete" data-id="${course.id}" title="Remover curso" aria-label="Remover ${escapeHtml(course.name)}">
+      <button class="course-card-delete" data-id="${course.id}" title="Remove course" aria-label="Remove ${escapeHtml(course.name)}">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
           <path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
@@ -123,7 +123,7 @@
               <path d="M6 1L6 6L9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
               <circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/>
             </svg>
-            ${varCount} linhas
+            ${varCount} lines
           </span>
           ${dateAdded ? `<span class="course-card-meta-item">${dateAdded}</span>` : ''}
         </div>
@@ -167,11 +167,11 @@
 
   /** Remove um curso do IndexedDB com confirmação */
   async function deleteCourse(courseId, courseName) {
-    if (!confirm(`Remover "${courseName}" da biblioteca?\n\nEsta ação não pode ser desfeita.`)) return;
+    if (!confirm(`Remove "${courseName}" from the library?\n\nThis action cannot be undone.`)) return;
 
     await window.ChessDB.deleteCourse(courseId);
     await renderLibrary();
-    showToast(`"${courseName}" removido.`, 'info');
+    showToast(`"${courseName}" removed.`, 'info');
   }
 
   // ============================================================
@@ -240,13 +240,13 @@
   /** Processa o arquivo de imagem selecionado */
   function handleImageFile(file) {
     if (!file || !file.type.startsWith('image/')) {
-      showToast('Arquivo inválido. Use JPG, PNG ou WEBP.', 'error');
+      showToast('Invalid file. Use JPG, PNG or WEBP.', 'error');
       return;
     }
 
-    // Limitar a 5MB
+    // Limit to 5MB
     if (file.size > 5 * 1024 * 1024) {
-      showToast('Imagem muito grande. Máximo de 5MB.', 'error');
+      showToast('Image too large. Maximum 5MB.', 'error');
       return;
     }
 
@@ -272,13 +272,13 @@
   /** Processa o arquivo PGN selecionado */
   function handlePGNFile(file) {
     if (!file || (!file.name.endsWith('.pgn') && file.type !== 'text/plain')) {
-      showToast('Arquivo inválido. Use um arquivo .pgn', 'error');
+      showToast('Invalid file. Use a .pgn file', 'error');
       return;
     }
 
-    // Limitar a 50MB
+    // Limit to 50MB
     if (file.size > 50 * 1024 * 1024) {
-      showToast('Arquivo PGN muito grande. Máximo de 50MB.', 'error');
+      showToast('PGN file too large. Maximum 50MB.', 'error');
       return;
     }
 
@@ -297,7 +297,7 @@
       const dropZone = document.getElementById('pgn-drop-zone');
       dropZone.classList.add('has-file');
       dropZone.querySelector('.drop-zone-filename').textContent =
-        `${file.name} (${gameCount} partidas detectadas)`;
+        `${file.name} (${gameCount} games detected)`;
 
       // Sugerir nome do curso pelo nome do arquivo (se campo vazio)
       const nameInput = document.getElementById('course-name-input');
@@ -320,8 +320,8 @@
   /** Executa a importação: converte o PGN e salva o curso */
   async function importCourse() {
     const courseName = document.getElementById('course-name-input').value.trim();
-    if (!courseName) { showToast('Informe o nome do curso.', 'error'); return; }
-    if (!uploadState.pgnText) { showToast('Selecione um arquivo PGN.', 'error'); return; }
+    if (!courseName) { showToast('Please enter a course name.', 'error'); return; }
+    if (!uploadState.pgnText) { showToast('Please select a PGN file.', 'error'); return; }
 
     // Mostrar progresso
     const progressWrap = document.getElementById('progress-wrap');
@@ -331,14 +331,14 @@
 
     progressWrap.classList.add('visible');
     importBtn.disabled = true;
-    importBtn.textContent = 'Processando...';
+    importBtn.textContent = 'Processing...';
 
     try {
       // Usar setTimeout para não bloquear a UI durante a conversão
       await new Promise(resolve => setTimeout(resolve, 50));
 
       progressFill.style.width = '20%';
-      progressLabel.textContent = 'Convertendo PGN...';
+      progressLabel.textContent = 'Converting PGN...';
 
       await new Promise(resolve => setTimeout(resolve, 30));
 
@@ -350,16 +350,16 @@
       const courseData = await PGNParser.parse(uploadState.pgnText, courseName, playerColor, (current, total) => {
         const percent = Math.floor((current / total) * 60) + 20; // Progresso de 20% a 80%
         progressFill.style.width = `${percent}%`;
-        progressLabel.textContent = `Analisando variações: ${current}/${total}...`;
+        progressLabel.textContent = `Analyzing variations: ${current}/${total}...`;
       });
       const varCount = courseData.chapters?.[0]?.variations?.length || 0;
 
       if (varCount === 0) {
-        throw new Error('Nenhuma variação encontrada no PGN. Verifique o arquivo.');
+        throw new Error('No variations found in PGN. Please check the file.');
       }
 
       progressFill.style.width = '80%';
-      progressLabel.textContent = `${varCount} linhas convertidas. Salvando...`;
+      progressLabel.textContent = `${varCount} lines converted. Saving...`;
 
       await new Promise(resolve => setTimeout(resolve, 50));
 
@@ -377,20 +377,20 @@
       await window.ChessDB.saveCourse(newCourse);
 
       progressFill.style.width = '100%';
-      progressLabel.textContent = 'Concluído!';
+      progressLabel.textContent = 'Done!';
 
       await new Promise(resolve => setTimeout(resolve, 400));
 
       closeModal();
       renderLibrary();
-      showToast(`"${courseName}" importado com ${varCount} linhas.`, 'success');
+      showToast(`"${courseName}" imported with ${varCount} lines.`, 'success');
 
     } catch (err) {
       console.error('[Hub] Erro na importação:', err);
       showToast(`Erro: ${err.message}`, 'error');
       progressWrap.classList.remove('visible');
       importBtn.disabled = false;
-      importBtn.textContent = 'Importar Curso';
+      importBtn.textContent = 'Import Course';
     }
   }
 
@@ -418,7 +418,7 @@
     try {
       const courses = await window.ChessDB.getAllCourses();
       if (courses.length === 0) {
-        showToast('A biblioteca está vazia. Não há o que fazer backup.', 'info');
+        showToast('The library is empty. Nothing to back up.', 'info');
         return;
       }
 
@@ -435,10 +435,10 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      showToast('Backup exportado com sucesso!', 'success');
+      showToast('Backup exported successfully!', 'success');
     } catch (err) {
       console.error('[Hub] Erro no exportBackup:', err);
-      showToast('Erro ao exportar backup.', 'error');
+      showToast('Error exporting backup.', 'error');
     }
   }
 
@@ -449,18 +449,18 @@
     reader.onload = async function(e) {
       try {
         const courses = JSON.parse(e.target.result);
-        if (!Array.isArray(courses)) throw new Error('Formato inválido.');
+        if (!Array.isArray(courses)) throw new Error('Invalid format.');
 
-        if (!confirm(`Isso apagará sua biblioteca atual e restaurará ${courses.length} curso(s) do backup.\nContinuar?`)) {
+        if (!confirm(`This will erase your current library and restore ${courses.length} course(s) from the backup.\nContinue?`)) {
           return;
         }
 
         await window.ChessDB.importCourses(courses);
         await renderLibrary();
-        showToast(`Backup restaurado: ${courses.length} cursos carregados.`, 'success');
+        showToast(`Backup restored: ${courses.length} courses loaded.`, 'success');
       } catch (err) {
         console.error('[Hub] Erro no importBackup:', err);
-        showToast('Erro ao ler arquivo de backup. Ele pode estar corrompido.', 'error');
+        showToast('Error reading backup file. It may be corrupted.', 'error');
       }
     };
     reader.readAsText(file);
