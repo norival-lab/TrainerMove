@@ -577,6 +577,9 @@
     // Botão de importar
     document.getElementById('btn-import')?.addEventListener('click', importCourse);
 
+    // Inicializar Onboarding
+    setupOnboarding();
+
     // Renderizar biblioteca
     renderLibrary();
   }
@@ -616,6 +619,42 @@
       zone.classList.remove('drag-over');
       const file = e.dataTransfer?.files?.[0];
       if (file) handler(file);
+    });
+  }
+
+  /**
+   * Gerencia a exibição do modal de boas-vindas baseado na preferência do usuário.
+   */
+  function setupOnboarding() {
+    const KEY = 'chess-hub-onboarding-dismissed';
+    const overlay = document.getElementById('onboarding-overlay');
+    const closeBtn = document.getElementById('onboarding-close-btn');
+    const dismissChk = document.getElementById('onboarding-dismiss-chk');
+
+    if (!overlay || !closeBtn || !dismissChk) return;
+
+    // Verificar se o usuário já desativou o onboarding
+    const isDismissed = localStorage.getItem(KEY) === 'true';
+
+    if (!isDismissed) {
+      setTimeout(() => {
+        overlay.classList.add('active');
+      }, 600); // Pequeno delay para efeito visual após o load
+    }
+
+    closeBtn.addEventListener('click', () => {
+      if (dismissChk.checked) {
+        localStorage.setItem(KEY, 'true');
+      }
+      overlay.classList.remove('active');
+    });
+
+    // Fechar ao clicar fora (opcional, mas bom UX)
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) {
+        if (dismissChk.checked) localStorage.setItem(KEY, 'true');
+        overlay.classList.remove('active');
+      }
     });
   }
 
