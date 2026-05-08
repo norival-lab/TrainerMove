@@ -1,11 +1,11 @@
 /**
  * ============================================================
- * MÓDULO: hub.js
- * FUNÇÃO: Lógica do Course Hub — gerencia a biblioteca de cursos,
- *         upload de arquivos, persistência no localStorage e
- *         navegação para o visualizador.
+ * MODULE: hub.js
+ * FUNCTION: Course Hub logic — manages the course library,
+ *           file uploads, IndexedDB persistence, and 
+ *           navigation to the viewer.
  *
- * DEPENDÊNCIAS: pgn-parser.js
+ * DEPENDENCIES: pgn-parser.js, db.js
  * ============================================================
  */
 
@@ -13,13 +13,13 @@
   'use strict';
 
   // ============================================================
-  // SEÇÃO 1 — ESTADO DA APLICAÇÃO
+  // SECTION 1 — APPLICATION STATE
   // ============================================================
 
-  /** Chave usada no localStorage para guardar todos os cursos */
+  /** Key used in localStorage to store general hub settings */
   const STORAGE_KEY = 'chessable-hub-courses';
 
-  /** Estado temporário do modal de upload */
+  /** Temporary state for the upload modal */
   const uploadState = {
     imageFile: null,
     imageDataUrl: null,
@@ -28,28 +28,28 @@
   };
 
   // ============================================================
-  // SEÇÃO 2 — PERSISTÊNCIA (Movida para db.js)
+  // SECTION 2 — PERSISTENCE (Moved to db.js)
   // ============================================================
-  // As funções loadCourses e saveCourses foram substituídas pelas 
-  // chamadas assíncronas ao ChessDB.
+  // loadCourses and saveCourses functions have been replaced by
+  // asynchronous calls to ChessDB.
 
-  /** Gera um ID único para um novo curso */
+  /** Generates a unique ID for a new course */
   function generateId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
 
   // ============================================================
-  // SEÇÃO 3 — RENDERIZAÇÃO DE CARDS
+  // SECTION 3 — CARD RENDERING
   // ============================================================
 
-  /** Renderiza a biblioteca de cursos na tela */
+  /** Renders the course library to the screen */
   async function renderLibrary() {
     const courses = await window.ChessDB.getAllCourses();
     const grid = document.getElementById('hub-grid');
     const emptyState = document.getElementById('hub-empty');
     const statsEl = document.getElementById('hub-stats');
 
-    // Atualizar contador no header
+    // Update counter in the header
     if (statsEl) {
       statsEl.innerHTML = courses.length > 0
         ? `<strong>${courses.length}</strong> course${courses.length !== 1 ? 's' : ''}`
@@ -76,7 +76,7 @@
     });
   }
 
-  /** Cria o elemento DOM de um card de curso */
+  /** Creates the DOM element for a course card */
   function createCourseCard(course, index) {
     const card = document.createElement('div');
     card.className = 'course-card';
@@ -86,23 +86,23 @@
     card.setAttribute('tabindex', '0');
     card.setAttribute('aria-label', `Open course: ${course.name}`);
 
-    // Contar variações
+    // Count variations
     const varCount = course.courseData?.chapters?.[0]?.variations?.length || 0;
     const tacticCount = course.courseData?.chapters?.[0]?.variations?.filter(
       v => v.game?.isTactic === 1
     ).length || 0;
 
-    // Imagem de capa
+    // Cover image
     const coverHtml = course.coverImage
       ? `<img class="course-card-cover" src="${course.coverImage}" alt="${escapeHtml(course.name)}" loading="lazy">`
       : `<div class="course-card-cover-placeholder">♟</div>`;
 
-    // Badge de táticas
+    // Tactics badge
     const tacticBadge = tacticCount > 0
       ? `<div class="course-card-tactic-badge">♞ ${tacticCount} tactics</div>`
       : '';
 
-    // Data de adição
+    // Date added
     const dateAdded = course.addedAt
       ? new Date(course.addedAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
       : '';
@@ -130,7 +130,7 @@
       </div>
     `;
 
-    // Evento: abrir curso
+    // Event: open course
     card.addEventListener('click', (e) => {
       if (e.target.closest('.course-card-delete')) return;
       openCourse(course.id);
@@ -143,7 +143,7 @@
       }
     });
 
-    // Evento: deletar curso
+    // Event: delete course
     card.querySelector('.course-card-delete').addEventListener('click', (e) => {
       e.stopPropagation();
       deleteCourse(course.id, course.name);
@@ -153,19 +153,19 @@
   }
 
   // ============================================================
-  // SEÇÃO 4 — NAVEGAÇÃO PARA O VISUALIZADOR
+  // SECTION 4 — NAVIGATION TO VIEWER
   // ============================================================
 
-  /** Abre um curso no course-viewer.html */
+  /** Opens a course in course-viewer.html */
   function openCourse(courseId) {
     window.location.href = `course-viewer.html?id=${courseId}`;
   }
 
   // ============================================================
-  // SEÇÃO 5 — DELEÇÃO DE CURSOS
+  // SECTION 5 — COURSE DELETION
   // ============================================================
 
-  /** Remove um curso do IndexedDB com confirmação */
+  /** Removes a course from IndexedDB with confirmation */
   async function deleteCourse(courseId, courseName) {
     if (!confirm(`Remove "${courseName}" from the library?\n\nThis action cannot be undone.`)) return;
 
@@ -175,10 +175,10 @@
   }
 
   // ============================================================
-  // SEÇÃO 6 — MODAL DE UPLOAD
+  // SECTION 6 — UPLOAD MODAL
   // ============================================================
 
-  /** Abre o modal de upload */
+  /** Opens the upload modal */
   function openModal() {
     const overlay = document.getElementById('modal-overlay');
     overlay.classList.add('active');
@@ -186,14 +186,14 @@
     document.getElementById('course-name-input').focus();
   }
 
-  /** Fecha o modal de upload */
+  /** Closes the upload modal */
   function closeModal() {
     const overlay = document.getElementById('modal-overlay');
     overlay.classList.remove('active');
     resetUploadState();
   }
 
-  /** Reseta o estado do formulário de upload */
+  /** Resets the upload form state */
   function resetUploadState() {
     uploadState.imageFile = null;
     uploadState.imageDataUrl = null;
@@ -224,7 +224,7 @@
     updateImportButton();
   }
 
-  /** Atualiza o estado do botão de importar */
+  /** Updates the state of the import button */
   function updateImportButton() {
     const btn = document.getElementById('btn-import');
     if (!btn) return;
@@ -234,10 +234,10 @@
   }
 
   // ============================================================
-  // SEÇÃO 7 — PROCESSAMENTO DE ARQUIVOS
+  // SECTION 7 — FILE PROCESSING
   // ============================================================
 
-  /** Processa o arquivo de imagem selecionado */
+  /** Processes the selected image file */
   function handleImageFile(file) {
     if (!file || !file.type.startsWith('image/')) {
       showToast('Invalid file. Use JPG, PNG or WEBP.', 'error');
@@ -255,13 +255,13 @@
       uploadState.imageFile = file;
       uploadState.imageDataUrl = e.target.result;
 
-      // Atualizar preview
+      // Update preview
       const imgEl = document.getElementById('img-preview');
       const wrapEl = document.getElementById('img-preview-wrap');
       imgEl.src = uploadState.imageDataUrl;
       wrapEl.classList.add('visible');
 
-      // Atualizar drop zone
+      // Update drop zone
       const dropZone = document.getElementById('img-drop-zone');
       dropZone.classList.add('has-file');
       dropZone.querySelector('.drop-zone-filename').textContent = file.name;
@@ -269,7 +269,7 @@
     reader.readAsDataURL(file);
   }
 
-  /** Processa o arquivo PGN selecionado */
+  /** Processes the selected PGN file */
   function handlePGNFile(file) {
     if (!file || (!file.name.endsWith('.pgn') && file.type !== 'text/plain')) {
       showToast('Invalid file. Use a .pgn file', 'error');
@@ -287,19 +287,19 @@
       uploadState.pgnFile = file;
       uploadState.pgnText = e.target.result;
 
-      // Contar partidas para preview
+      // Count games for preview
       let gameCount = 0;
       try {
         gameCount = PGNParser.countGames(uploadState.pgnText);
       } catch (err) { }
 
-      // Atualizar drop zone
+      // Update drop zone
       const dropZone = document.getElementById('pgn-drop-zone');
       dropZone.classList.add('has-file');
       dropZone.querySelector('.drop-zone-filename').textContent =
         `${file.name} (${gameCount} games detected)`;
 
-      // Sugerir nome do curso pelo nome do arquivo (se campo vazio)
+      // Suggest course name from filename (if field empty)
       const nameInput = document.getElementById('course-name-input');
       if (nameInput && !nameInput.value.trim()) {
         nameInput.value = file.name
@@ -314,10 +314,10 @@
   }
 
   // ============================================================
-  // SEÇÃO 8 — CONVERSÃO E IMPORTAÇÃO
+  // SECTION 8 — CONVERSION AND IMPORT
   // ============================================================
 
-  /** Executa a importação: converte o PGN e salva o curso */
+  /** Executes the import: converts PGN and saves the course */
   async function importCourse() {
     const courseName = document.getElementById('course-name-input').value.trim();
     if (!courseName) { showToast('Please enter a course name.', 'error'); return; }
@@ -334,7 +334,7 @@
     importBtn.textContent = 'Processing...';
 
     try {
-      // Usar setTimeout para não bloquear a UI durante a conversão
+      // Use setTimeout to not block UI during conversion
       await new Promise(resolve => setTimeout(resolve, 50));
 
       progressFill.style.width = '20%';
@@ -342,11 +342,11 @@
 
       await new Promise(resolve => setTimeout(resolve, 30));
 
-      // Pegar cor selecionada
+      // Get selected color
       const colorInput = document.querySelector('input[name="player-color"]:checked');
       const playerColor = colorInput ? colorInput.value : 'auto';
 
-      // Parsear PGN assíncrono com callback de progresso
+      // Async PGN parse with progress callback
       const courseData = await PGNParser.parse(uploadState.pgnText, courseName, playerColor, (current, total) => {
         const percent = Math.floor((current / total) * 60) + 20; // Progresso de 20% a 80%
         progressFill.style.width = `${percent}%`;
@@ -363,7 +363,7 @@
 
       await new Promise(resolve => setTimeout(resolve, 50));
 
-      // Criar objeto do curso
+      // Create course object
       const newCourse = {
         id: generateId(),
         name: courseName,
@@ -373,7 +373,7 @@
         variationCount: varCount,
       };
 
-      // Salvar no IndexedDB
+      // Save to IndexedDB
       await window.ChessDB.saveCourse(newCourse);
 
       progressFill.style.width = '100%';
@@ -386,8 +386,8 @@
       showToast(`"${courseName}" imported with ${varCount} lines.`, 'success');
 
     } catch (err) {
-      console.error('[Hub] Erro na importação:', err);
-      showToast(`Erro: ${err.message}`, 'error');
+      console.error('[Hub] Import error:', err);
+      showToast(`Error: ${err.message}`, 'error');
       progressWrap.classList.remove('visible');
       importBtn.disabled = false;
       importBtn.textContent = 'Import Course';
@@ -395,7 +395,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 9 — SISTEMA DE TOASTS (NOTIFICAÇÕES)
+  // SECTION 9 — TOAST SYSTEM (NOTIFICATIONS)
   // ============================================================
 
   function showToast(message, type = 'info') {
@@ -411,7 +411,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 11 — SISTEMA DE BACKUP E RESTAURAÇÃO
+  // SECTION 10 — BACKUP AND RESTORE SYSTEM
   // ============================================================
 
   async function exportBackup() {
@@ -437,7 +437,7 @@
 
       showToast('Backup exported successfully!', 'success');
     } catch (err) {
-      console.error('[Hub] Erro no exportBackup:', err);
+      console.error('[Hub] exportBackup error:', err);
       showToast('Error exporting backup.', 'error');
     }
   }
@@ -459,14 +459,14 @@
         await renderLibrary();
         showToast(`Backup restored: ${courses.length} courses loaded.`, 'success');
       } catch (err) {
-        console.error('[Hub] Erro no importBackup:', err);
+        console.error('[Hub] importBackup error:', err);
         showToast('Error reading backup file. It may be corrupted.', 'error');
       }
     };
     reader.readAsText(file);
   }
 
-  // Tornar funções de backup disponíveis no escopo global para botões
+  // Make backup functions globally available for buttons
   window.exportBackup = exportBackup;
   window.triggerImportBackup = () => {
     const input = document.createElement('input');
@@ -480,7 +480,7 @@
   };
 
   // ============================================================
-  // SEÇÃO 10 — UTILITÁRIOS
+  // SECTION 11 — UTILITIES
   // ============================================================
 
   function escapeHtml(str) {
@@ -492,30 +492,30 @@
   }
 
   // ============================================================
-  // SEÇÃO 11 — INICIALIZAÇÃO
-  // Conectar eventos quando o DOM estiver pronto
+  // SECTION 12 — INITIALIZATION
+  // Connect events when DOM is ready
   // ============================================================
 
   function init() {
-    // Botão flutuante (FAB) para abrir modal
+    // Floating button (FAB) to open modal
     document.getElementById('fab-add')?.addEventListener('click', openModal);
 
-    // Botão CTA no estado vazio
+    // CTA button in empty state
     document.getElementById('empty-cta')?.addEventListener('click', openModal);
 
-    // Fechar modal
+    // Close modal
     document.getElementById('btn-cancel')?.addEventListener('click', closeModal);
     document.getElementById('modal-close-btn')?.addEventListener('click', closeModal);
     document.getElementById('modal-overlay')?.addEventListener('click', (e) => {
       if (e.target.id === 'modal-overlay') closeModal();
     });
 
-    // Tecla Escape fecha o modal
+    // Escape key closes modal
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeModal();
     });
 
-    // --- Drop zone de imagem ---
+    // --- Image drop zone ---
     setupDropZone(
       'img-drop-zone',
       'img-file-input',
@@ -523,7 +523,7 @@
       'image/*'
     );
 
-    // --- Drop zone de PGN ---
+    // --- PGN drop zone ---
     setupDropZone(
       'pgn-drop-zone',
       'pgn-file-input',
@@ -531,10 +531,10 @@
       '.pgn,text/plain'
     );
 
-    // Campo de nome do curso
+    // Course name field
     document.getElementById('course-name-input')?.addEventListener('input', updateImportButton);
 
-    // Seleção de cor do jogador
+    // Player color selection
     document.querySelectorAll('.color-option').forEach(opt => {
       opt.addEventListener('click', () => {
         document.querySelectorAll('.color-option').forEach(o => {
@@ -549,17 +549,17 @@
       });
     });
 
-    // Inicializar estilo da cor 'auto'
+    // Initialize 'auto' color style
     const autoOpt = document.querySelector('.color-option[data-color="auto"]');
     if (autoOpt) {
       autoOpt.style.background = 'rgba(255,255,255,0.1)';
       autoOpt.style.color = '#fff';
     }
 
-    // Suporte para colar imagem (Ctrl+V) no modal
+    // Support for pasting image (Ctrl+V) in modal
     document.addEventListener('paste', (e) => {
       const modal = document.getElementById('modal-overlay');
-      if (!modal || !modal.classList.contains('active')) return; // Apenas se o modal estiver aberto
+      if (!modal || !modal.classList.contains('active')) return; // Only if modal is open
 
       const items = (e.clipboardData || e.originalEvent.clipboardData).items;
       for (const item of items) {
@@ -574,18 +574,18 @@
       }
     });
 
-    // Botão de importar
+    // Import button
     document.getElementById('btn-import')?.addEventListener('click', importCourse);
 
-    // Inicializar Onboarding
+    // Initialize Onboarding
     setupOnboarding();
 
-    // Renderizar biblioteca
+    // Render library
     renderLibrary();
   }
 
-  /**
-   * Configura uma drop zone de arquivo com drag-and-drop e input file.
+   /**
+   * Configures a file drop zone with drag-and-drop and file input.
    */
   function setupDropZone(zoneId, inputId, handler, accept) {
     const zone = document.getElementById(zoneId);
@@ -594,7 +594,7 @@
 
     if (accept) input.accept = accept;
 
-    // Clique na zona → aciona o input file
+    // Click on zone -> triggers file input
     zone.addEventListener('click', (e) => {
       if (e.target !== input) input.click();
     });
@@ -623,7 +623,7 @@
   }
 
   /**
-   * Gerencia a exibição do modal de boas-vindas baseado na preferência do usuário.
+   * Manages the welcome modal display based on user preference.
    */
   function setupOnboarding() {
     const KEY = 'chess-hub-onboarding-dismissed';
@@ -633,13 +633,13 @@
 
     if (!overlay || !closeBtn || !dismissChk) return;
 
-    // Verificar se o usuário já desativou o onboarding
+    // Check if user already dismissed onboarding
     const isDismissed = localStorage.getItem(KEY) === 'true';
 
     if (!isDismissed) {
       setTimeout(() => {
         overlay.classList.add('active');
-      }, 600); // Pequeno delay para efeito visual após o load
+      }, 600); // Small delay for visual effect after load
     }
 
     closeBtn.addEventListener('click', () => {
@@ -649,7 +649,7 @@
       overlay.classList.remove('active');
     });
 
-    // Fechar ao clicar fora (opcional, mas bom UX)
+    // Close when clicking outside (optional, but good UX)
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) {
         if (dismissChk.checked) localStorage.setItem(KEY, 'true');
@@ -658,7 +658,7 @@
     });
   }
 
-  // Aguardar o DOM
+  // Wait for DOM
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

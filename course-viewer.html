@@ -8,16 +8,16 @@
 <style>
 /* ===== Dark theme colors ===== */
 :root {
-  --body-bg: #0f161f;
-  --panel-bg: #14191f;
-  --sidebar-bg: #0f161f;
-  --sidebar-item: #14191f;
-  --sidebar-active: #00f75a;
-  --text: #eaeaea;
-  --text-dim: #aaa;
+  --body-bg: #0b0f15;
+  --panel-bg: #10151c;
+  --sidebar-bg: #0b0f15;
+  --sidebar-item: #10151c;
+  --sidebar-active: #c9a84c; /* Gold/Accent */
+  --text: #e1e3e6;
+  --text-dim: #8a9ab5;
   --move-blue: #00f75a;
-  --active-move: #6c5ce7;
-  --font: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", "Segoe UI Emoji", Roboto, Oxygen, Ubuntu, Cantarell, Arial, "Helvetica Neue", sans-serif;
+  --active-move: rgba(201, 168, 76, 0.15); /* Glassy Gold */
+  --font: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
@@ -48,33 +48,51 @@ body {
 .sidebar-wrapper:has(.sidebar.collapsed) ~ .notation-panel { flex: 1; max-width: 720px; }
 .sidebar-header { padding: 12px 18px; flex-shrink: 0; }
 .sidebar-header .course-title { font-size: 17px; font-weight: 600; }
-/* SRS - Botão global de treino */
+/* SRS - Global Training Button */
 .btn-train-today {
-  display: flex; align-items: center; gap: 6px;
-  margin: 4px 18px 10px; padding: 7px 14px;
-  background: rgba(0,247,90,0.12); border: 1px solid rgba(0,247,90,0.3);
-  border-radius: 6px; color: var(--sidebar-active);
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 12px 18px; padding: 10px 14px;
+  background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.05));
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 10px; color: var(--sidebar-active);
   font-size: 13px; font-weight: 600; cursor: pointer;
-  text-decoration: none; transition: background 0.15s;
+  text-decoration: none; transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
-.btn-train-today:hover { background: rgba(0,247,90,0.22); }
+.btn-train-today:hover { 
+  background: rgba(201,168,76,0.25);
+  border-color: var(--sidebar-active);
+  transform: translateY(-1px);
+}
 .srs-count-badge {
-  background: var(--sidebar-active); color: #0f161f;
-  border-radius: 10px; padding: 1px 7px; font-size: 12px; font-weight: 700;
+  background: var(--sidebar-active); color: #0b0f15;
+  border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 800;
 }
-/* SRS - Badge e botão por item */
+/* SRS - Item Badges & Buttons */
 .var-item .srs-item-badge {
-  margin-left: auto; background: rgba(0,247,90,0.15);
-  color: var(--sidebar-active); border-radius: 8px;
-  padding: 1px 6px; font-size: 11px; font-weight: 700; flex-shrink: 0;
+  background: rgba(201,168,76,0.1);
+  color: var(--sidebar-active); border-radius: 5px;
+  padding: 2px 6px; font-size: 10px; font-weight: 700; flex-shrink: 0;
+  border: 1px solid rgba(201,168,76,0.2);
+  margin-right: 8px;
 }
 .var-item .btn-srs-add {
-  background: none; border: none; color: var(--text-dim);
-  font-size: 16px; cursor: pointer; padding: 0 4px 0 2px; flex-shrink: 0;
-  transition: color 0.15s; line-height: 1;
+  opacity: 0; transform: scale(0.8);
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); 
+  color: var(--text-dim);
+  width: 26px; height: 26px; border-radius: 50%;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  margin-right: 12px; transition: all 0.2s ease;
+  font-size: 14px;
 }
-.var-item .btn-srs-add:hover { color: var(--sidebar-active); }
-.var-item .btn-srs-add.added { color: var(--sidebar-active); font-size: 13px; }
+.var-item:hover .btn-srs-add { opacity: 1; transform: scale(1); }
+.var-item .btn-srs-add:hover { 
+  background: var(--sidebar-active); color: #0b0f15; border-color: var(--sidebar-active);
+}
+.var-item .btn-srs-add.added { 
+  opacity: 1; transform: scale(1);
+  color: var(--sidebar-active); background: rgba(201,168,76,0.1); border-color: rgba(201,168,76,0.3);
+}
 /* SRS - Modal overlay */
 #srs-modal-overlay {
   display: none; position: fixed; inset: 0;
@@ -145,34 +163,42 @@ body {
   --svg-empty-circle: url("data:image/svg+xml,%3Csvg width='56' height='60' viewBox='0 0 56 60' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='15.14' y='23.14' width='13.71' height='13.71' rx='6.86' stroke='%239A95B2' stroke-opacity='0.7' stroke-width='2.29'/%3E%3C/svg%3E");
 }
 .var-item {
-  padding: 0; font-size: 15px; cursor: pointer; height: 52px;
+  padding: 0; font-size: 14px; cursor: pointer; height: 56px;
   display: flex; align-items: center; position: relative;
-  background-color: var(--sidebar-item);
-  background-image: var(--svg-dots); background-repeat: no-repeat; background-position: 100% 50%;
-  background-size: auto;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  background: transparent;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: all 0.2s ease;
 }
-.var-item:first-child { background-image: var(--svg-dots-end); }
-.var-item:last-child { background-image: var(--svg-dots-start); }
-.var-item:only-child { background-image: none; }
-.var-item:hover { filter: brightness(1.1); }
+.var-item:hover { 
+  background: rgba(255,255,255,0.02);
+}
 .var-item.active {
-  background-color: var(--active-move); color: #fff;
-  background-image: var(--svg-dots-active);
+  background: var(--active-move);
+  color: #fff;
+  border-left: 3px solid var(--sidebar-active);
 }
 .var-item .var-name {
   flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  padding-left: 20px; line-height: 52px;
+  padding-left: 20px; line-height: 56px;
+  font-weight: 500;
+  color: var(--text-dim);
+  transition: color 0.2s;
 }
-/* Status circle via ::after */
-.var-item::after {
-  content: ''; position: absolute; right: 0; top: 0; width: 100%; height: 52px;
-  background-image: var(--svg-empty-circle); background-repeat: no-repeat;
-  background-position: 100% 50%; pointer-events: none;
+.var-item.active .var-name {
+  color: #fff;
+  padding-left: 17px; /* Adjust for border */
 }
-.var-item.visited::after { background-image: var(--svg-check-read); }
-.var-item.active.visited::after { background-image: var(--svg-check-active); }
-.var-item.active:not(.visited)::after { background-image: var(--svg-empty-circle); }
+.var-item:hover .var-name { color: #fff; }
+
+/* Status Check Mark */
+.var-item.visited::after {
+  content: '✓';
+  position: absolute;
+  right: 48px; /* Offset for SRS button */
+  font-size: 12px;
+  color: var(--sidebar-active);
+  opacity: 0.7;
+}
 
 /* ===== Board area ===== */
 .board-area {

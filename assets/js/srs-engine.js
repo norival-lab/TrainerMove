@@ -1,8 +1,8 @@
 /**
  * ============================================================
- * MÓDULO: srs-engine.js
- * FUNÇÃO: Algoritmo SM-2 de Repetição Espaçada + IndexedDB/LocalStorage.
- *         API pública exposta como window.SRS
+ * MODULE: srs-engine.js
+ * FUNCTION: Spaced Repetition Algorithm (SM-2) + IndexedDB/LocalStorage.
+ *           Public API exposed as window.SRS
  * ============================================================
  */
 (function (global) {
@@ -12,7 +12,7 @@
   const TODAY = () => new Date().toISOString().slice(0, 10); // YYYY-MM-DD
 
   // ============================================================
-  // SEÇÃO 1 — PERSISTÊNCIA (LocalStorage)
+  // SECTION 1 — PERSISTENCE (LocalStorage)
   // ============================================================
   function loadDB() {
     try {
@@ -31,7 +31,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 2 — HASH SIMPLES (FEN + SAN → srs_id)
+  // SECTION 2 — SIMPLE HASH (FEN + SAN → srs_id)
   // ============================================================
   function hashStr(str) {
     let hash = 0;
@@ -48,7 +48,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 3 — ALGORITMO SM-2
+  // SECTION 3 — SM-2 ALGORITHM
   // ============================================================
   const EASE_MIN = 1.3;
   const EASE_DEFAULT = 2.5;
@@ -119,7 +119,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 4 — CRIAÇÃO DE CARDS A PARTIR DO JSON DO JOGO
+  // SECTION 4 — CARD CREATION FROM GAME JSON
   // ============================================================
 
   /**
@@ -197,7 +197,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 5 — API PÚBLICA
+  // SECTION 5 — PUBLIC API
   // ============================================================
 
   /**
@@ -423,7 +423,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 6 — CONFIGURAÇÕES DE CURSO (playerColor por curso)
+  // SECTION 6 — COURSE CONFIGURATIONS (playerColor per course)
   // ============================================================
   const COURSE_CFG_KEY = 'chess_srs_course_cfg_v1';
 

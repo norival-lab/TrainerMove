@@ -1,8 +1,8 @@
 /**
  * ============================================================
- * MÓDULO: pgn-parser.js
- * FUNÇÃO: Converte arquivos PGN do formato Chessable para o
- *         JSON estruturado rigoroso (PRD Nível 10).
+ * MODULE: pgn-parser.js
+ * FUNCTION: Converts Chessable-format PGN files into
+ *           rigorous structured JSON (PRD Level 10).
  * ============================================================
  */
 
@@ -17,7 +17,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 1 — LEXER (TOKENIZADOR)
+  // SECTION 1 — LEXER (TOKENIZER)
   // ============================================================
   function tokenizePGN(movetext) {
     const tokens = [];
@@ -26,21 +26,21 @@
     while (i < movetext.length) {
       let char = movetext[i];
       
-      // Espaços
+      // Whitespace
       if (/\s/.test(char)) { i++; continue; }
       
-      // Comentários {}
+      // Comments {}
       if (char === '{') {
         let start = i;
         i++;
         while (i < movetext.length && movetext[i] !== '}') i++;
-        if (i >= movetext.length) throw new PGNError('LEX_ERROR', 'Comentário {} não fechado');
+        if (i >= movetext.length) throw new PGNError('LEX_ERROR', 'Unclosed {} comment');
         tokens.push({ type: 'comment', value: movetext.substring(start + 1, i).trim() });
         i++;
         continue;
       }
       
-      // Comentários ;
+      // Comments ;
       if (char === ';') {
         let start = i;
         while (i < movetext.length && movetext[i] !== '\n' && movetext[i] !== '\r') i++;
@@ -48,7 +48,7 @@
         continue;
       }
       
-      // Variações
+      // Variations
       if (char === '(') { tokens.push({ type: 'variation_start' }); i++; continue; }
       if (char === ')') { tokens.push({ type: 'variation_end' }); i++; continue; }
       
@@ -61,7 +61,7 @@
         continue;
       }
       
-      // Resultados
+      // Results
       const sub3 = movetext.substring(i, i + 3);
       const sub7 = movetext.substring(i, i + 7);
       if (char === '*' || sub3 === '1-0' || sub3 === '0-1' || sub7 === '1/2-1/2') {
@@ -72,14 +72,14 @@
         continue;
       }
       
-      // Lances / Números
+      // Moves / Numbers
       let start = i;
       while (i < movetext.length && /[a-zA-Z0-9\-+=#?!]/.test(movetext[i])) {
         i++;
       }
       
       if (start === i) {
-        // Caractere desconhecido (ex: pontos avulsos)
+        // Unknown character (e.g. random dots)
         if (movetext[i] === '.') {
           while (i < movetext.length && movetext[i] === '.') i++;
           continue;
@@ -90,19 +90,19 @@
       
       let tokenStr = movetext.substring(start, i);
       
-      // Converter null move da Chessable (Z0) para padrão PGN (--)
+      // Convert Chessable null move (Z0) to standard PGN (--)
       if (tokenStr === 'Z0' || tokenStr === 'Z0-Z0') {
           tokenStr = '--';
       }
       
-      // Apenas número
+      // Number only
       if (/^[0-9]+$/.test(tokenStr)) {
          while (i < movetext.length && movetext[i] === '.') i++;
          tokens.push({ type: 'number', value: parseInt(tokenStr, 10) });
          continue;
       }
       
-      // Lances SAN e sufixos
+      // SAN moves and suffixes
       let annMatch = tokenStr.match(/^([a-zA-Z0-9\-=+#]+)([!?]+)?$/);
       if (annMatch) {
         tokens.push({ type: 'move', value: annMatch[1], ann: annMatch[2] || '' });
@@ -114,7 +114,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 2 — EXTRATOR DE DRAWS
+  // SECTION 2 — DRAW EXTRACTOR
   // ============================================================
   const COLOR_MAP = { G: 'g', R: 'r', Y: 'y', B: 'b' };
   function extractDraws(comment) {
@@ -149,7 +149,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 3 — NAGs
+  // SECTION 3 — NAGs
   // ============================================================
   const NAG_MAP = {
     '$1': '!', '$2': '?', '$3': '!!', '$4': '??',
@@ -171,7 +171,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 4 — AST BUILDER
+  // SECTION 4 — AST BUILDER
   // ============================================================
   function buildAST(tokens) {
     const root = { type: 'root', nodes: [] };
@@ -197,7 +197,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 5 — ENGINE FEN & ESTADO
+  // SECTION 5 — FEN ENGINE & STATE
   // ============================================================
   function executeAST(nodeList, chessObj) {
     let outNodes = [];
@@ -248,7 +248,7 @@
             console.warn('ILLEGAL_MOVE:', san, e);
           }
         } else {
-          // É um lance nulo (--). Precisamos inverter o turno manualmente no FEN e carregar de volta no chessObj
+          // Null move (--). We need to manually invert the turn in the FEN and reload it into the chessObj
           let fenParts = fenBefore.split(' ');
           if (fenParts.length >= 6) {
             let wasBlack = fenParts[1] === 'b';
@@ -281,7 +281,7 @@
         let lastMove = [...outNodes].reverse().find(n => n.type === 'move');
         let baseFen = lastMove ? lastMove.fenBefore : chessObj.fen();
         
-        let varChess = new window.Chess(baseFen); // Usando window.Chess
+        let varChess = new window.Chess(baseFen); // Using window.Chess
         let varOut = executeAST(tok.nodes, varChess);
         if (varOut.length > 0) {
           outNodes.push({ type: 'variation', nodes: varOut, startFen: baseFen });
@@ -293,7 +293,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 6 — LINEARIZAÇÃO HIERÁRQUICA (PRD 3.1, 3.4, 3.5)
+  // SECTION 6 — HIERARCHICAL LINEARIZATION (PRD 3.1, 3.4, 3.5)
   // ============================================================
   function linearizeSiblings(nodes) {
     let result = [];
@@ -325,7 +325,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 7 — CONSTRUÇÃO DOS ROOT NODES (BLOCOS DE JOGO)
+  // SECTION 7 — ROOT NODE CONSTRUCTION (GAME BLOCKS)
   // ============================================================
   function processRootNodes(nodes) {
     let out = [];
@@ -344,7 +344,7 @@
         };
         if (n.ann1) rootMove.ann1 = n.ann1;
         
-        // --- PRESERVAR COMENTÁRIOS PRÉ-LANCE ---
+        // --- PRESERVE PRE-MOVE COMMENTS ---
         if (pendingBefore.length > 0) {
           let preText = pendingBefore
             .filter(x => x.type === 'comment')
@@ -396,7 +396,7 @@
   }
 
   // ============================================================
-  // SEÇÃO 8 — HEADERS E GAMES
+  // SECTION 8 — HEADERS AND GAMES
   // ============================================================
   function parseHeaders(headerBlock) {
     const headers = {};
@@ -426,11 +426,11 @@
   }
 
   // ============================================================
-  // SEÇÃO 9 — ENGINE PRINCIPAL
+  // SECTION 9 — MAIN ENGINE
   // ============================================================
   async function parsePGN(pgn, courseName, playerColor = 'auto', progressCallback = null) {
     if (pgn.length > 20000000) { // Limite aumentado para cursos muito grandes
-      throw new PGNError('SIZE_ERROR', 'Arquivo excede 20MB');
+      throw new PGNError('SIZE_ERROR', 'File exceeds 20MB');
     }
 
     const rawGames = splitGames(pgn);
@@ -534,7 +534,7 @@
     };
   }
 
-  // API Pública
+  // Public API
   global.PGNParser = {
     parse: parsePGN,
     countGames: function (pgn) {

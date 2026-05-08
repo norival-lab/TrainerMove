@@ -1,8 +1,8 @@
 /**
  * ============================================================
- * MÓDULO: db.js
- * FUNÇÃO: Banco de dados local via IndexedDB para o ChessHub.
- *         Armazena os cursos sem limite de 5MB.
+ * MODULE: db.js
+ * FUNCTION: Local database via IndexedDB for ChessHub.
+ *           Stores courses without the 5MB limit.
  * ============================================================
  */
 
@@ -28,7 +28,7 @@
   });
 
   global.ChessDB = {
-    /** Retorna todos os cursos ordenados por data (mais recentes primeiro) */
+    /** Returns all courses ordered by date (most recent first) */
     async getAllCourses() {
       const db = await dbPromise;
       return new Promise((resolve, reject) => {
@@ -45,7 +45,7 @@
       });
     },
 
-    /** Retorna um curso específico pelo ID */
+    /** Returns a specific course by ID */
     async getCourse(id) {
       const db = await dbPromise;
       return new Promise((resolve, reject) => {
@@ -58,7 +58,7 @@
       });
     },
 
-    /** Salva ou atualiza um curso */
+    /** Saves or updates a course */
     async saveCourse(course) {
       const db = await dbPromise;
       return new Promise((resolve, reject) => {
@@ -71,7 +71,7 @@
       });
     },
 
-    /** Deleta um curso pelo ID */
+    /** Deletes a course by ID */
     async deleteCourse(id) {
       const db = await dbPromise;
       return new Promise((resolve, reject) => {
@@ -84,14 +84,14 @@
       });
     },
 
-    /** Importa um array de cursos de uma vez (para Restore) */
+    /** Imports an array of courses at once (for Restore) */
     async importCourses(courses) {
       const db = await dbPromise;
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_COURSES, 'readwrite');
         const store = tx.objectStore(STORE_COURSES);
 
-        // Limpa tudo antes de importar
+        // Clear everything before importing
         store.clear();
 
         courses.forEach(course => {

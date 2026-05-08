@@ -1,11 +1,11 @@
 /* ============================================================
-   hub.css — Estilos do Course Hub
-   Design: Minimalista, dark, premium
+   hub.css — Course Hub Styles
+   Design: Minimalist, dark, premium
    ============================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
-/* --- Reset e Base --- */
+/* --- Reset and Base --- */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -42,7 +42,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* --- Scrollbar customizada --- */
+/* --- Customized Scrollbar --- */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
@@ -160,7 +160,7 @@ html, body {
 }
 
 /* ============================================================
-   CONTEÚDO PRINCIPAL
+   MAIN CONTENT
    ============================================================ */
 .hub-main {
   max-width: 1400px;
@@ -171,7 +171,7 @@ html, body {
   flex-direction: column;
 }
 
-/* --- Estado vazio --- */
+/* --- Empty state --- */
 .hub-empty {
   display: flex;
   flex-direction: column;
@@ -181,7 +181,7 @@ html, body {
   text-align: center;
   gap: 16px;
   animation: fadeIn 0.4s ease;
-  padding-bottom: 48px; /* Compensar header */
+  padding-bottom: 48px; /* Offset header */
 }
 
 .hub-empty-icon {
@@ -229,7 +229,7 @@ html, body {
   transform: translateY(-1px);
 }
 
-/* --- Seção de título --- */
+/* --- Title section --- */
 .hub-section-header {
   display: flex;
   align-items: center;
@@ -238,7 +238,7 @@ html, body {
   margin-top: 24px;
 }
 
-/* Escondido via JS quando vazio — garante que não flutue */
+/* Hidden via JS when empty — ensures no floating */
 .hub-section-header.hidden {
   display: none;
 }
@@ -251,7 +251,7 @@ html, body {
   color: var(--text-muted);
 }
 
-/* --- Grid de cards --- */
+/* --- Card Grid --- */
 .hub-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -260,7 +260,7 @@ html, body {
 }
 
 /* ============================================================
-   CARD DE CURSO — Overlay compacto
+   COURSE CARD — Compact overlay
    ============================================================ */
 .course-card {
   position: relative;
@@ -281,7 +281,7 @@ html, body {
   border-color: rgba(201,168,76,0.25);
 }
 
-/* Thumbnail — ocupa card inteiro */
+/* Thumbnail — occupies the whole card */
 .course-card-cover {
   width: 100%;
   height: 100%;
@@ -303,7 +303,7 @@ html, body {
   opacity: 0.4;
 }
 
-/* Overlay de informações — aparece no hover */
+/* Information overlay — appears on hover */
 .course-card-body {
   position: absolute;
   bottom: 0;
@@ -352,7 +352,7 @@ html, body {
   opacity: 0.6;
 }
 
-/* Botão de deletar card */
+/* Card delete button */
 .course-card-delete {
   position: absolute;
   top: 6px;
@@ -383,7 +383,7 @@ html, body {
   border-color: transparent;
 }
 
-/* Indicador de tática */
+/* Tactics indicator */
 .course-card-tactic-badge {
   position: absolute;
   top: 6px;
@@ -399,7 +399,7 @@ html, body {
 }
 
 /* ============================================================
-   BOTÃO FLUTUANTE DE ADICIONAR
+   FLOATING ADD BUTTON
    ============================================================ */
 .fab {
   position: fixed;
@@ -534,7 +534,7 @@ html, body {
   line-height: 1.5;
 }
 
-/* --- Campo de nome do curso --- */
+/* --- Course name field --- */
 .form-group {
   margin-bottom: 20px;
 }
@@ -571,7 +571,7 @@ html, body {
   color: var(--text-muted);
 }
 
-/* --- Área de drop --- */
+/* --- Drop zone --- */
 .drop-zone {
   border: 1.5px dashed var(--border-subtle);
   border-radius: var(--radius);
@@ -633,7 +633,7 @@ html, body {
   word-break: break-all;
 }
 
-/* --- Preview da imagem --- */
+/* --- Image preview --- */
 .image-preview-wrap {
   margin-bottom: 16px;
   border-radius: var(--radius);
@@ -653,7 +653,7 @@ html, body {
   display: block;
 }
 
-/* --- Botões do modal --- */
+/* --- Modal buttons --- */
 .modal-actions {
   display: flex;
   gap: 12px;
@@ -704,7 +704,7 @@ html, body {
   cursor: not-allowed;
 }
 
-/* --- Barra de progresso --- */
+/* --- Progress bar --- */
 .progress-bar-wrap {
   display: none;
   margin-top: 20px;
@@ -738,7 +738,7 @@ html, body {
 }
 
 /* ============================================================
-   TOAST / NOTIFICAÇÕES
+   TOAST / NOTIFICATIONS
    ============================================================ */
 .toast-container {
   position: fixed;
@@ -771,7 +771,7 @@ html, body {
 .toast.info    { border-left: 3px solid var(--accent); }
 
 /* ============================================================
-   ANIMAÇÕES
+   ANIMATIONS
    ============================================================ */
 @keyframes fadeIn {
   from { opacity: 0; }
@@ -794,7 +794,7 @@ html, body {
 }
 
 /* ============================================================
-   RESPONSIVIDADE
+   RESPONSIVENESS
    ============================================================ */
 @media (max-width: 768px) {
   .hub-header { padding: 0 20px; }
