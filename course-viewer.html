@@ -258,20 +258,41 @@ body {
   height: calc(100vh - 20px); margin: 10px 10px 10px 0;
 }
 .practice-header {
-  padding: 12px 22px; border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 14px 22px; 
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  background: rgba(16, 21, 28, 0.5);
+  backdrop-filter: blur(10px);
   display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 10;
 }
-.practice-header .var-title { font-size: 17px; font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 10px; }
-.var-nav-btns { display: flex; gap: 4px; flex-shrink: 0; }
+.practice-header .var-title { 
+  font-size: 14px; 
+  font-weight: 600; 
+  color: var(--text);
+  flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; 
+  margin-right: 16px;
+  letter-spacing: 0.01em;
+}
+.var-nav-btns { display: flex; gap: 8px; flex-shrink: 0; }
 .var-nav-btns button {
-  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
-  color: var(--text); font-size: 16px; font-weight: 700;
-  width: 32px; height: 32px; border-radius: 5px; cursor: pointer;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text-dim);
+  width: 34px; height: 34px; border-radius: 8px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  transition: background 0.15s, border-color 0.15s; line-height: 1;
+  transition: all 0.2s ease;
 }
-.var-nav-btns button:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.25); }
-.var-nav-btns button:active { background: rgba(255,255,255,0.25); }
+.var-nav-btns button:hover { 
+  background: rgba(201,168,76,0.1); 
+  border-color: var(--sidebar-active); 
+  color: var(--sidebar-active);
+  transform: translateY(-1px);
+}
+.var-nav-btns button svg { width: 16px; height: 16px; stroke-width: 2.5; }
+.var-nav-btns button#btn-trainer.trainer-on {
+  background: var(--sidebar-active);
+  color: #0b0f15;
+  border-color: var(--sidebar-active);
+}
 .teach-comment { flex: 1; overflow-y: auto; padding: 18px 22px 60px 22px; }
 
 /* Move line bar */
@@ -635,9 +656,15 @@ body.trainer-active.trainer-complete .trainer-board-hint { display: none !import
     <div class="practice-header">
       <span class="var-title" id="var-title"></span>
       <div class="var-nav-btns">
-        <button id="btn-trainer" title="MoveTrainer">🎓</button>
-        <button id="btn-prev-var-h" title="Previous variation">&#x2039;</button>
-        <button id="btn-next-var-h" title="Next variation">&#x203a;</button>
+        <button id="btn-trainer" title="MoveTrainer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+        </button>
+        <button id="btn-prev-var-h" title="Previous variation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button id="btn-next-var-h" title="Next variation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
       </div>
     </div>
     <div class="teach-comment" id="notation"></div>
