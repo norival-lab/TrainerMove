@@ -140,6 +140,8 @@
         });
         return '';
       })
+      // Clean up any other [%...] tags (like %mdl)
+      .replace(/\[%[^\]]+\]/gi, '')
       .replace(/\b(\d+\.{1,3}\s*)?([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[KQRBN])?[+#]?|O-O(?:-O)?|--)\b/g, (match) => {
         return `@@SANStart@@${match}@@SANEnd@@`;
       })
