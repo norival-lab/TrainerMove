@@ -46,8 +46,21 @@ body {
 .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
 .sidebar.collapsed { width: 0; min-width: 0; overflow: hidden; }
 .sidebar-wrapper:has(.sidebar.collapsed) ~ .notation-panel { flex: 1; max-width: 720px; }
-.sidebar-header { padding: 12px 18px; flex-shrink: 0; }
-.sidebar-header .course-title { font-size: 17px; font-weight: 600; }
+.sidebar-header { 
+  padding: 16px 18px; 
+  flex-shrink: 0; 
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  background: rgba(11, 15, 21, 0.8);
+  backdrop-filter: blur(10px);
+  z-index: 20;
+}
+.sidebar-header .course-title { 
+  font-size: 15px; 
+  font-weight: 700; 
+  line-height: 1.3;
+  color: #fff;
+  margin-top: 4px;
+}
 /* SRS - Global Training Button */
 .btn-train-today {
   display: flex; align-items: center; justify-content: space-between;
@@ -516,28 +529,33 @@ body.trainer-active.trainer-complete .trainer-board-hint { display: none !import
 }
 </style>
 <style>
-/* === Botão voltar ao hub (dentro do sidebar-header) === */
+/* === Minimalist Back Button === */
 .hub-back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: rgba(201,168,76,0.8);
+  gap: 6px;
+  color: var(--sidebar-active);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
-  font-family: inherit;
-  transition: color 0.15s ease;
-  margin-bottom: 6px;
-  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+  transition: all 0.2s ease;
+  padding: 4px 0;
 }
 .hub-back-btn:hover {
-  color: #c9a84c;
+  opacity: 1;
+  transform: translateX(-2px);
 }
-/* Sidebar header layout com back link */
+.hub-back-btn svg {
+  width: 12px;
+  height: 12px;
+}
+/* Sidebar header layout */
 .sidebar-header {
   display: flex;
   flex-direction: column;
-  padding: 14px 18px 12px 18px;
 }
 </style>
 </head>
@@ -562,7 +580,10 @@ body.trainer-active.trainer-complete .trainer-board-hint { display: none !import
   <div class="sidebar-wrapper">
     <div class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <a href="index.html" class="hub-back-btn" title="Back to library">← Library</a>
+        <a href="index.html" class="hub-back-btn" title="Back to library">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          Library
+        </a>
         <div class="course-title" id="course-title-header">Chess Course</div>
       </div>
       <!-- SRS: Botão Treinar Hoje -->
