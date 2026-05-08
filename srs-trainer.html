@@ -244,17 +244,17 @@ let _audioUnlocked = false;
 function _unlockAudio() {
   if (_audioUnlocked) return;
   // Play silent to unlock
-  _sndMove.play().then(() => {
-    _sndMove.pause();
-    _sndCapture.play().then(() => {
-      _sndCapture.pause();
-      _audioUnlocked = true;
-    });
-  }).catch(() => {});
+  const p1 = _sndMove.play();
+  if (p1) p1.then(() => { _sndMove.pause(); }).catch(() => {});
+  const p2 = _sndCapture.play();
+  if (p2) p2.then(() => { _sndCapture.pause(); }).catch(() => {});
+  _audioUnlocked = true;
+  console.log("Audio unlocked");
 }
 
 function _playWrongSound() {
   try {
+    _unlockAudio();
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();
     const osc = ctx.createOscillator(); const g = ctx.createGain();
@@ -283,8 +283,10 @@ let suggestedGrade = null;
 // INIT
 // =====================================================
 window.addEventListener('DOMContentLoaded', async () => {
-  // Global click to unlock audio
-  document.addEventListener('click', _unlockAudio, { once: true });
+  // Broad click/touch to unlock audio
+  ['click', 'mousedown', 'touchstart'].forEach(evt => {
+    document.addEventListener(evt, _unlockAudio, { once: true });
+  });
   
   if (typeof SRS === 'undefined') {
     showError('SRS engine not loaded.');
@@ -345,9 +347,18 @@ function loadCard(idx) {
   document.getElementById('s-correct').textContent = sessionStats.correct;
   document.getElementById('s-wrong').textContent = sessionStats.wrong;
 
-  // Set board position (position BEFORE the correct move)
+  // Update board
+  const oldFen = chess.fen();
   chess = new Chess(currentCard.fen_before);
-  board.position(currentCard.fen_before, false);
+  board.position(currentCard.fen_before, idx > 0); // Animate if not first card
+
+  // Play sound if position changed (opponent's move)
+  if (idx > 0 && oldFen !== currentCard.fen_before) {
+    // Check if it was a capture
+    const isCap = currentCard.correct_san.includes('x') || currentCard.correct_san.toLowerCase().includes('x');
+    // Actually, we don't know the opponent's SAN easily here, so we default to move sound
+    _playMoveSound();
+  }
 
   // Orient board for player
   board.orientation(currentCard.player_color === 'w' ? 'white' : 'black');
